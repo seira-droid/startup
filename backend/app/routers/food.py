@@ -1,8 +1,12 @@
 
+from datetime import datetime, timezone
+
 from fastapi import APIRouter, HTTPException, Depends
+
 from app.core.security import get_current_user_and_db
 from app.core.supabase import supabase
 from app.schemas.food import FoodListingCreate, FoodListingUpdate
+
 
 router = APIRouter(
     prefix="/food",
@@ -10,15 +14,18 @@ router = APIRouter(
 )
 
 
-# Get all available food listings
+# Get all available, non-expired food listings
 @router.get("/available")
 def get_available_food():
     try:
+        current_time = datetime.now(timezone.utc).isoformat()
+
         response = (
             supabase
             .table("food_listings")
             .select("*")
             .eq("status", "available")
+            .gt("best_before", current_time)
             .execute()
         )
 
