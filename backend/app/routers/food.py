@@ -249,3 +249,61 @@ def update_food_listing(
             status_code=500,
             detail=f"Could not update food listing: {str(e)}"
         )
+# Remove a food listing
+@router.delete("/remove/{listing_id}")
+def remove_food_listing(
+    listing_id: str,
+    auth_data=Depends(get_current_user_and_db)
+):
+    current_user = auth_data["user"]
+    db = auth_data["db"]
+
+    try:
+        household_response = (
+            db
+            .table("households")
+            .select("id")
+            .eq("user_id", str(current_user.id))
+            .single()
+            .execute()
+        )
+
+        if not household_response.data:
+            raise HTTPException(
+                status_code=404,
+                detail="Household not found"
+            )
+
+        household_id = household_response.data["id"]
+
+        response = (
+            db
+            .table("food_listings")
+            .update({"status": "removed"})
+            .eq("id", listing_id)
+            .eq("household_id", household_id)
+            .eq("status", "available")
+            .select("*")
+            .execute()
+        )
+
+        if not response.data:
+            raise HTTPException(
+                status_code=404,
+                detail="Food listing not found or cannot be removed"
+            )
+
+        return {
+            "status": "success",
+            "message": "Food listing removed successfully",
+            "food_listing": response.data[0]
+        }
+
+    except HTTPException:
+        raise
+
+    except Exception as e:
+        raise HTTPException(
+            status_code=500,
+            detail=f"Could not remove food listing: {str(e)}"
+        )
