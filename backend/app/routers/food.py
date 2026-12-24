@@ -5,7 +5,12 @@ from fastapi import APIRouter, HTTPException, Depends
 
 from app.core.security import get_current_user_and_db
 from app.core.supabase import supabase
-from app.schemas.food import FoodListingCreate, FoodListingUpdate
+
+from app.schemas.food import (
+    FoodListingCreate,
+    FoodListingUpdate,
+    ReservationCreate
+)
 
 
 router = APIRouter(
@@ -179,6 +184,101 @@ def get_my_food_listings(
         )
 
 
+# Reserve food from an available listing
+@router.post("/{listing_id}/reserve")
+def reserve_food(
+    listing_id: str,
+    reservation: ReservationCreate,
+    auth_data=Depends(get_current_user_and_db)
+):
+    db = auth_data["db"]
+
+    try:
+        pickup_time = (
+            reservation.pickup_time.isoformat()
+            if reservation.pickup_time
+            else None
+        )
+
+        response = db.rpc(
+            "reserve_food",
+            {
+                "p_food_listing_id": listing_id,
+                "p_quantity": reservation.quantity,
+                "p_pickup_time": pickup_time
+            }
+        ).execute()
+
+        return {
+            "status": "success",
+            "reservation": response.data
+        }
+
+    except Exception as e:
+        error_message = str(e)
+
+        if any(message in error_message.lower() for message in [
+            "exceeds available quantity",
+            "not available",
+            "has expired",
+            "cannot reserve",
+            "invalid pickup time",
+            "not found",
+            "authentication required",
+            "own household"
+        ]):
+            raise HTTPException(
+                status_code=400,
+                detail=error_message
+            )
+
+        raise HTTPException(
+            status_code=500,
+            detail=f"Could not create reservation: {error_message}"
+        )
+
+
+# Cancel an existing reservation
+@router.post("/reservations/{reservation_id}/cancel")
+def cancel_reservation(
+    reservation_id: str,
+    auth_data=Depends(get_current_user_and_db)
+):
+    db = auth_data["db"]
+
+    try:
+        response = db.rpc(
+            "cancel_reservation",
+            {
+                "p_reservation_id": reservation_id
+            }
+        ).execute()
+
+        return {
+            "status": "success",
+            "reservation": response.data
+        }
+
+    except Exception as e:
+        error_message = str(e)
+
+        if any(message in error_message.lower() for message in [
+            "reservation not found",
+            "only cancel your own reservation",
+            "cannot be cancelled",
+            "authentication required"
+        ]):
+            raise HTTPException(
+                status_code=400,
+                detail=error_message
+            )
+
+        raise HTTPException(
+            status_code=500,
+            detail=f"Could not cancel reservation: {error_message}"
+        )
+
+
 # Update an existing food listing
 @router.put("/update/{listing_id}")
 def update_food_listing(
@@ -249,6 +349,8 @@ def update_food_listing(
             status_code=500,
             detail=f"Could not update food listing: {str(e)}"
         )
+
+
 # Remove a food listing
 @router.delete("/remove/{listing_id}")
 def remove_food_listing(
@@ -307,7 +409,9 @@ def remove_food_listing(
             status_code=500,
             detail=f"Could not remove food listing: {str(e)}"
         )
-    # Get details of an individual available food listing
+
+
+# Get details of an individual available food listing
 @router.get("/{listing_id}")
 def get_food_listing_details(listing_id: str):
     try:

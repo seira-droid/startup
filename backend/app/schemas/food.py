@@ -56,3 +56,6 @@ class FoodListingUpdate(BaseModel):
             raise ValueError("Free food listings must have a price of 0")
 
         return self
+class ReservationCreate(BaseModel):
+    quantity: int = Field(gt=0)
+    pickup_time: Optional[datetime] = None
