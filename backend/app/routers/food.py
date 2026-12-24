@@ -307,3 +307,38 @@ def remove_food_listing(
             status_code=500,
             detail=f"Could not remove food listing: {str(e)}"
         )
+    # Get details of an individual available food listing
+@router.get("/{listing_id}")
+def get_food_listing_details(listing_id: str):
+    try:
+        current_time = datetime.now(timezone.utc).isoformat()
+
+        response = (
+            supabase
+            .table("food_listings")
+            .select("*")
+            .eq("id", listing_id)
+            .eq("status", "available")
+            .gt("best_before", current_time)
+            .execute()
+        )
+
+        if not response.data:
+            raise HTTPException(
+                status_code=404,
+                detail="Food listing not found or no longer available"
+            )
+
+        return {
+            "status": "success",
+            "food_listing": response.data[0]
+        }
+
+    except HTTPException:
+        raise
+
+    except Exception as e:
+        raise HTTPException(
+            status_code=500,
+            detail=f"Could not fetch food listing details: {str(e)}"
+        )
