@@ -1,5 +1,6 @@
 
 import { useEffect } from 'react';
+import MyOrders from './MyOrders';
 import { supabase } from './supabase';
 
 function App() {
@@ -24,6 +25,7 @@ function App() {
     <div>
       <h1>Surplus Food Sharing Platform</h1>
       <p>Connecting to Supabase...</p>
+      <MyOrders />
     </div>
   );
 }
