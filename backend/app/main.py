@@ -3,6 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.core.security import get_current_user, get_current_user_and_db
 from app.core.supabase import supabase
 from app.routers.food import router as food_router
+from app.routers.orders import router as orders_router
 
 app = FastAPI(
     title="Surplus Food Sharing Platform API",
@@ -11,6 +12,7 @@ app = FastAPI(
 )
 
 app.include_router(food_router)
+app.include_router(orders_router)
 
 app.add_middleware(
     CORSMiddleware,
