@@ -1,16 +1,103 @@
-# React + Vite
+﻿# Share-Plate Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+React frontend for Share-Plate, a hyperlocal surplus homemade food sharing platform.
 
-Currently, two official plugins are available:
+## Technology Stack
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- React 19
+- Vite
+- React Router
+- Supabase JavaScript Client
+- CSS
 
-## React Compiler
+## Setup
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+### 1. Navigate to frontend
 
-## Expanding the ESLint configuration
+`cd frontend`
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+### 2. Install dependencies
+
+`npm install`
+
+### 3. Configure environment variables
+
+Create a `.env` file inside the frontend folder:
+
+`VITE_SUPABASE_URL=your_supabase_project_url`
+
+`VITE_SUPABASE_PUBLISHABLE_KEY=your_supabase_publishable_key`
+
+Never expose Supabase service-role keys in frontend code.
+
+## Run the Development Server
+
+`npm run dev`
+
+The application normally runs at:
+
+http://localhost:5173
+
+## Available Scripts
+
+| Command | Description |
+|---|---|
+| `npm run dev` | Start development server |
+| `npm run build` | Create production build |
+| `npm run preview` | Preview production build |
+| `npm run lint` | Run ESLint |
+
+## Current Features
+
+### Authentication
+- User registration
+- Email verification
+- User login
+- Authentication state management
+- Logout
+- Protected routes
+
+### Dashboard
+- Display logged-in user's email
+- Check household registration
+- Display household information
+- Navigate to household registration and management
+
+### Household Management
+- Register a household
+- Save household name, address, and phone number
+- View existing household information
+- Update household details
+
+Household registration is optional for users who only want to discover and collect food.
+
+## Application Routes
+
+| Route | Description |
+|---|---|
+| `/register` | User registration |
+| `/login` | User login |
+| `/dashboard` | User dashboard |
+| `/household/register` | Register household |
+| `/household/manage` | Manage household details |
+
+Protected routes require an authenticated user.
+
+## Backend Integration
+
+The frontend uses Supabase Authentication and connects to the FastAPI backend for food-related operations.
+
+Authenticated backend requests require the user's Supabase access token.
+
+## Production Build
+
+`npm run build`
+
+The production files are generated in the `dist/` directory.
+
+## Security
+
+- Keep `.env` out of Git.
+- Use the Supabase publishable key in frontend code.
+- Never expose service-role keys or private credentials.
+- Configure appropriate Supabase Row Level Security policies.
