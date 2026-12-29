@@ -1,30 +1,37 @@
-
-import { useEffect } from 'react';
-import { supabase } from './supabase';
+import HouseholdRegistration from './pages/HouseholdRegistration';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { AuthProvider } from './context/AuthContext';
+import ProtectedRoute from './components/ProtectedRoute';
+import Login from './pages/Login';
+import Register from './pages/Register';
+import Dashboard from './pages/Dashboard';
+import ManageHousehold from './pages/ManageHousehold';
 
 function App() {
-  useEffect(() => {
-    async function testConnection() {
-      const { data, error } = await supabase
-        .from('users')
-        .select('*')
-        .limit(1);
-
-      if (error) {
-        console.error('Supabase connection test:', error.message);
-      } else {
-        console.log('Supabase connection successful!', data);
-      }
-    }
-
-    testConnection();
-  }, []);
-
   return (
-    <div>
-      <h1>Surplus Food Sharing Platform</h1>
-      <p>Connecting to Supabase...</p>
-    </div>
+    <AuthProvider>
+      <BrowserRouter>
+        <Routes>
+          <Route path="/" element={<Navigate to="/dashboard" replace />} />
+
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
+
+          <Route element={<ProtectedRoute />}>
+          <Route element={<ProtectedRoute />}>
+  <Route path="/dashboard" element={<Dashboard />} />
+  <Route path="/household/register" element={<HouseholdRegistration />} />
+  <Route path="/household/manage" element={<ManageHousehold />} />
+</Route>
+          <Route element={<ProtectedRoute />}>
+  <Route path="/dashboard" element={<Dashboard />} />
+  <Route path="/household/register" element={<HouseholdRegistration />} />
+</Route>
+            <Route path="/dashboard" element={<Dashboard />} />
+          </Route>
+        </Routes>
+      </BrowserRouter>
+    </AuthProvider>
   );
 }
 
