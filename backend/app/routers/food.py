@@ -19,6 +19,34 @@ router = APIRouter(
 )
 
 
+# Calculate the remaining quantity for food listings
+def add_remaining_quantity(food_listings):
+    if not food_listings:
+        return food_listings
+
+    listing_ids = [listing["id"] for listing in food_listings]
+
+    response = supabase.rpc(
+        "get_food_remaining_quantities",
+        {"p_food_listing_ids": listing_ids}
+    ).execute()
+
+    remaining_map = {
+        item["food_listing_id"]: item["remaining_quantity"]
+        for item in response.data
+    }
+
+    for listing in food_listings:
+        listing["remaining_quantity"] = remaining_map.get(
+            listing["id"], 0
+        )
+
+    return [
+        listing for listing in food_listings
+        if listing["remaining_quantity"] > 0
+    ]
+
+
 # Get all available, non-expired food listings
 @router.get("/available")
 def get_available_food():
@@ -34,10 +62,12 @@ def get_available_food():
             .execute()
         )
 
+        food_listings = add_remaining_quantity(response.data)
+
         return {
             "status": "success",
-            "count": len(response.data),
-            "food_listings": response.data
+            "count": len(food_listings),
+            "food_listings": food_listings
         }
 
     except Exception as e:
@@ -433,9 +463,17 @@ def get_food_listing_details(listing_id: str):
                 detail="Food listing not found or no longer available"
             )
 
+        food_listings = add_remaining_quantity(response.data)
+
+        if not food_listings:
+            raise HTTPException(
+                status_code=404,
+                detail="No remaining food quantity available"
+            )
+
         return {
             "status": "success",
-            "food_listing": response.data[0]
+            "food_listing": food_listings[0]
         }
 
     except HTTPException:
