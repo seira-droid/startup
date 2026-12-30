@@ -1,6 +1,7 @@
 
 import { useEffect, useState } from 'react';
 import { supabase } from '../supabase';
+import './MyFoodListings.css';
 
 const API_URL = 'http://127.0.0.1:8000';
 
@@ -62,36 +63,35 @@ function MyFoodListings() {
     fetchListings();
   }, []);
 
-function formatLocalDateTime(dateString) {
-  if (!dateString) return '';
+  function formatLocalDateTime(dateString) {
+    if (!dateString) return '';
 
-  const date = new Date(dateString);
+    const date = new Date(dateString);
 
-  const localDate = new Date(
-    date.getTime() - date.getTimezoneOffset() * 60000
-  );
+    const localDate = new Date(
+      date.getTime() - date.getTimezoneOffset() * 60000
+    );
 
-  return localDate.toISOString().slice(0, 16);
-}
+    return localDate.toISOString().slice(0, 16);
+  }
 
-function startEditing(food) {
-  setEditingId(food.id);
+  function startEditing(food) {
+    setEditingId(food.id);
 
-  setEditData({
-    food_name: food.food_name || '',
-    description: food.description || '',
-    quantity: food.quantity,
-    price: food.price,
-    is_free: food.is_free,
-    prepared_at: formatLocalDateTime(food.prepared_at),
-    best_before: formatLocalDateTime(food.best_before),
-    pickup_address: food.pickup_address || '',
-  });
+    setEditData({
+      food_name: food.food_name || '',
+      description: food.description || '',
+      quantity: food.quantity,
+      price: food.price,
+      is_free: food.is_free,
+      prepared_at: formatLocalDateTime(food.prepared_at),
+      best_before: formatLocalDateTime(food.best_before),
+      pickup_address: food.pickup_address || '',
+    });
 
-  setErrorMessage('');
-  setSuccessMessage('');
-}
-
+    setErrorMessage('');
+    setSuccessMessage('');
+  }
 
   function handleEditChange(event) {
     const { name, value, type, checked } = event.target;
@@ -158,6 +158,7 @@ function startEditing(food) {
       setSuccessMessage('Food listing updated successfully!');
       setEditingId(null);
       await fetchListings();
+
     } catch (error) {
       setErrorMessage(error.message);
     } finally {
@@ -199,180 +200,258 @@ function startEditing(food) {
       setSuccessMessage('Food listing removed successfully!');
       setEditingId(null);
       await fetchListings();
+
     } catch (error) {
       setErrorMessage(error.message);
     }
   }
 
   if (loading) {
-    return <p>Loading your food listings...</p>;
+    return (
+      <div className="my-listings-page">
+        <div className="listings-loading">
+          Loading your food listings...
+        </div>
+      </div>
+    );
   }
 
   return (
-    <div>
-      <h1>My Food Listings</h1>
+    <div className="my-listings-page">
+      <div className="my-listings-container">
 
-      <p>Total listings: {listings.length}</p>
-
-      {successMessage && (
-        <p style={{ color: 'green' }}>{successMessage}</p>
-      )}
-
-      {errorMessage && (
-        <p style={{ color: 'red' }}>{errorMessage}</p>
-      )}
-
-      {listings.length === 0 ? (
-        <p>You haven't listed any food yet.</p>
-      ) : (
-        listings.map((food) => (
-          <div
-            key={food.id}
-            style={{
-              border: '1px solid #ccc',
-              padding: '15px',
-              marginBottom: '15px',
-              borderRadius: '8px',
-            }}
-          >
-            {editingId === food.id ? (
-              <form onSubmit={handleUpdate}>
-                <h2>Edit Food Listing</h2>
-
-                <label>Food Name</label>
-                <input
-                  type="text"
-                  name="food_name"
-                  value={editData.food_name}
-                  onChange={handleEditChange}
-                  required
-                />
-
-                <label>Description</label>
-                <textarea
-                  name="description"
-                  value={editData.description}
-                  onChange={handleEditChange}
-                />
-
-                <label>Quantity</label>
-                <input
-                  type="number"
-                  name="quantity"
-                  min="1"
-                  step="1"
-                  value={editData.quantity}
-                  onChange={handleEditChange}
-                  required
-                />
-
-                <label>
-                  <input
-                    type="checkbox"
-                    name="is_free"
-                    checked={editData.is_free}
-                    onChange={handleEditChange}
-                  />
-                  Offer for free
-                </label>
-
-                {!editData.is_free && (
-                  <>
-                    <label>Price (₹)</label>
-                    <input
-                      type="number"
-                      name="price"
-                      min="0"
-                      step="0.01"
-                      value={editData.price}
-                      onChange={handleEditChange}
-                      required
-                    />
-                  </>
-                )}
-
-                <label>Prepared At</label>
-                <input
-                  type="datetime-local"
-                  name="prepared_at"
-                  value={editData.prepared_at}
-                  onChange={handleEditChange}
-                  required
-                />
-
-                <label>Best Before</label>
-                <input
-                  type="datetime-local"
-                  name="best_before"
-                  value={editData.best_before}
-                  onChange={handleEditChange}
-                  required
-                />
-
-                <label>Pickup Address</label>
-                <textarea
-                  name="pickup_address"
-                  value={editData.pickup_address}
-                  onChange={handleEditChange}
-                  required
-                />
-
-                <button type="submit" disabled={saving}>
-                  {saving ? 'Saving...' : 'Save Changes'}
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setEditingId(null)}
-                  disabled={saving}
-                >
-                  Cancel
-                </button>
-              </form>
-            ) : (
-              <>
-                <h2>{food.food_name}</h2>
-
-                <p>
-                  {food.description || 'No description available'}
-                </p>
-
-                <p>Quantity: {food.quantity}</p>
-
-                <p>
-                  Price: {food.is_free ? 'Free' : `₹${food.price}`}
-                </p>
-
-                <p>
-                  Prepared at:{' '}
-                  {new Date(food.prepared_at).toLocaleString()}
-                </p>
-
-                <p>
-                  Best before:{' '}
-                  {new Date(food.best_before).toLocaleString()}
-                </p>
-
-                <p>Pickup address: {food.pickup_address}</p>
-
-                <p>Status: {food.status}</p>
-
-                {food.status === 'available' && (
-                  <>
-                    <button onClick={() => startEditing(food)}>
-                      Edit
-                    </button>
-
-                    <button onClick={() => handleRemove(food.id)}>
-                      Remove
-                    </button>
-                  </>
-                )}
-              </>
-            )}
+        <div className="my-listings-header">
+          <div>
+            <h1>My Food Listings</h1>
+            <p>Manage the surplus food you've shared.</p>
           </div>
-        ))
-      )}
+
+          <div className="listing-count">
+            Total Listings: {listings.length}
+          </div>
+        </div>
+
+        {successMessage && (
+          <p className="listing-message listing-success">
+            {successMessage}
+          </p>
+        )}
+
+        {errorMessage && (
+          <p className="listing-message listing-error">
+            {errorMessage}
+          </p>
+        )}
+
+        {listings.length === 0 ? (
+          <div className="empty-listings">
+            <h2>No Food Listings Yet</h2>
+            <p>
+              You haven't shared any surplus food yet.
+            </p>
+          </div>
+        ) : (
+          <div className="listings-grid">
+
+            {listings.map((food) => (
+              <div className="listing-card" key={food.id}>
+
+                {editingId === food.id ? (
+                  <div className="listing-content">
+                    <form
+                      className="edit-listing-form"
+                      onSubmit={handleUpdate}
+                    >
+                      <h2>Edit Food Listing</h2>
+
+                      <label>Food Name</label>
+                      <input
+                        type="text"
+                        name="food_name"
+                        value={editData.food_name}
+                        onChange={handleEditChange}
+                        required
+                      />
+
+                      <label>Description</label>
+                      <textarea
+                        name="description"
+                        value={editData.description}
+                        onChange={handleEditChange}
+                      />
+
+                      <label>Quantity</label>
+                      <input
+                        type="number"
+                        name="quantity"
+                        min="1"
+                        step="1"
+                        value={editData.quantity}
+                        onChange={handleEditChange}
+                        required
+                      />
+
+                      <div className="edit-free-option">
+                        <input
+                          type="checkbox"
+                          id={`free-${food.id}`}
+                          name="is_free"
+                          checked={editData.is_free}
+                          onChange={handleEditChange}
+                        />
+                        <label htmlFor={`free-${food.id}`}>
+                          Offer for free
+                        </label>
+                      </div>
+
+                      {!editData.is_free && (
+                        <>
+                          <label>Price (₹)</label>
+                          <input
+                            type="number"
+                            name="price"
+                            min="0"
+                            step="0.01"
+                            value={editData.price}
+                            onChange={handleEditChange}
+                            required
+                          />
+                        </>
+                      )}
+
+                      <label>Prepared At</label>
+                      <input
+                        type="datetime-local"
+                        name="prepared_at"
+                        value={editData.prepared_at}
+                        onChange={handleEditChange}
+                        required
+                      />
+
+                      <label>Best Before</label>
+                      <input
+                        type="datetime-local"
+                        name="best_before"
+                        value={editData.best_before}
+                        onChange={handleEditChange}
+                        required
+                      />
+
+                      <label>Pickup Address</label>
+                      <textarea
+                        name="pickup_address"
+                        value={editData.pickup_address}
+                        onChange={handleEditChange}
+                        required
+                      />
+
+                      <div className="edit-form-actions">
+                        <button
+                          type="submit"
+                          className="save-button"
+                          disabled={saving}
+                        >
+                          {saving ? 'Saving...' : 'Save Changes'}
+                        </button>
+
+                        <button
+                          type="button"
+                          className="cancel-button"
+                          onClick={() => setEditingId(null)}
+                          disabled={saving}
+                        >
+                          Cancel
+                        </button>
+                      </div>
+                    </form>
+                  </div>
+                ) : (
+                  <>
+                    {food.image_url ? (
+                      <img
+                        src={food.image_url}
+                        alt={food.food_name}
+                        className="listing-image"
+                      />
+                    ) : (
+                      <div className="listing-image-placeholder">
+                        No Image Available
+                      </div>
+                    )}
+
+                    <div className="listing-content">
+                      <h2>{food.food_name}</h2>
+
+                      <p className="listing-description">
+                        {food.description ||
+                          'No description available'}
+                      </p>
+
+                      <p className="listing-price">
+                        {food.is_free
+                          ? 'Free'
+                          : `₹${food.price}`}
+                      </p>
+
+                      <div className="listing-details">
+                        <div className="listing-detail">
+                          <strong>Quantity:</strong> {food.quantity}
+                        </div>
+
+                        <div className="listing-detail">
+                          <strong>Prepared:</strong>{' '}
+                          {new Date(
+                            food.prepared_at
+                          ).toLocaleString()}
+                        </div>
+
+                        <div className="listing-detail">
+                          <strong>Best Before:</strong>{' '}
+                          {new Date(
+                            food.best_before
+                          ).toLocaleString()}
+                        </div>
+
+                        <div className="listing-detail">
+                          <strong>Pickup Address:</strong>{' '}
+                          {food.pickup_address}
+                        </div>
+                      </div>
+
+                      <span
+                        className={`listing-status ${food.status}`}
+                      >
+                        {food.status}
+                      </span>
+
+                      {food.status === 'available' && (
+                        <div className="listing-actions">
+                          <button
+                            className="edit-button"
+                            onClick={() => startEditing(food)}
+                          >
+                            Edit
+                          </button>
+
+                          <button
+                            className="remove-button"
+                            onClick={() => handleRemove(food.id)}
+                          >
+                            Remove
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  </>
+                )}
+
+              </div>
+            ))}
+
+          </div>
+        )}
+
+      </div>
     </div>
   );
 }
