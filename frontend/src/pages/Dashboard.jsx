@@ -67,6 +67,12 @@ function Dashboard() {
           <Link to="/household/manage">
             <button>Manage Household</button>
           </Link>
+          <Link to="/food/create">
+  <button>Add Surplus Food</button>
+</Link>
+<Link to="/food/my-listings">
+  <button>My Food Listings</button>
+</Link>
         </div>
       ) : (
         <div>
