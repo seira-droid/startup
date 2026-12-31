@@ -1,9 +1,14 @@
-
+```css
 .create-listing-page {
   min-height: 100vh;
   padding: 40px 20px;
   background: #f4f7f5;
   font-family: Arial, sans-serif;
+  color: #263b30;
+}
+
+.create-listing-page * {
+  box-sizing: border-box;
 }
 
 .create-listing-container {
@@ -22,12 +27,13 @@
 }
 
 .create-listing-header p {
-  color: #66756c;
+  color: #52645a;
   margin: 0;
 }
 
 .create-listing-card {
   background: #ffffff;
+  color: #263b30;
   padding: 30px;
   border-radius: 14px;
   box-shadow: 0 4px 18px rgba(0, 0, 0, 0.06);
@@ -54,13 +60,20 @@
 .form-group input,
 .form-group textarea {
   width: 100%;
-  box-sizing: border-box;
   padding: 12px 13px;
   border: 1px solid #d5ded8;
   border-radius: 8px;
   font-size: 14px;
   outline: none;
-  background: #fff;
+  background: #ffffff;
+  color: #263b30;
+  font-family: Arial, sans-serif;
+}
+
+.form-group input::placeholder,
+.form-group textarea::placeholder {
+  color: #7a8980;
+  opacity: 1;
 }
 
 .form-group input:focus,
@@ -74,6 +87,13 @@
   resize: vertical;
 }
 
+.form-group input[type="datetime-local"],
+.form-group input[type="number"],
+.form-group input[type="file"] {
+  color: #263b30;
+  color-scheme: light;
+}
+
 .form-row {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -85,6 +105,7 @@
   border: 2px dashed #b8cbbd;
   border-radius: 10px;
   background: #f8fbf8;
+  color: #263b30;
 }
 
 .image-preview {
@@ -103,6 +124,7 @@
   padding: 14px;
   background: #eff8f1;
   border-radius: 8px;
+  color: #245d39;
 }
 
 .free-food-option label {
@@ -122,7 +144,7 @@
   border: none;
   border-radius: 8px;
   background: #23834c;
-  color: white;
+  color: #ffffff;
   font-size: 16px;
   font-weight: 600;
   cursor: pointer;
@@ -153,6 +175,10 @@
 }
 
 @media (max-width: 600px) {
+  .create-listing-page {
+    padding: 25px 14px;
+  }
+
   .create-listing-card {
     padding: 20px;
   }
@@ -165,3 +191,4 @@
     font-size: 25px;
   }
 }
+```
